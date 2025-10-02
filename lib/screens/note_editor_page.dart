@@ -449,42 +449,19 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Tags display
-              if (_tags.isNotEmpty)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Tags:',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _tags
-                          .map(
-                            (tag) => Chip(
-                              label: Text(tag),
-                              deleteIcon: const Icon(Icons.close, size: 18),
-                              onDeleted: () => _removeTag(tag),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                ),
-
-              // Title field
+              // Title field with improved styling
               TextField(
                 controller: _titleController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Title',
                   hintText: 'Enter note title',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).brightness == Brightness.light
+                      ? Colors.grey[100]
+                      : Colors.grey[800],
                 ),
                 style: const TextStyle(
                   fontSize: 20,
@@ -498,71 +475,139 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
               ),
               const SizedBox(height: 16),
 
-              // Category display
+              // Category display with improved UI
               if (_category.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16.0),
-                  child: Row(
+                Card(
+                  elevation: 1,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.category_outlined),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Category: ',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Chip(
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primaryContainer,
+                          label: Text(
+                            _getCategoryDisplayName(_category),
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onPrimaryContainer,
+                            ),
+                          ),
+                          deleteIcon: const Icon(Icons.edit, size: 18),
+                          onDeleted: _showCategoryDialog,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 16),
+
+              // Tags section with improved UI
+              Card(
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Category: ',
-                        style: Theme.of(context).textTheme.titleMedium,
+                      Row(
+                        children: [
+                          const Icon(Icons.label_outline),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Tags',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                        ],
                       ),
-                      Chip(
-                        label: Text(_getCategoryDisplayName(_category)),
-                        deleteIcon: const Icon(Icons.edit, size: 18),
-                        onDeleted: _showCategoryDialog,
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _tagController,
+                              decoration: InputDecoration(
+                                hintText: 'Add a tag',
+                                suffixIcon: const Icon(Icons.label_outline),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                              ),
+                              onSubmitted: _addTag,
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.add),
+                            onPressed: () => _addTag(_tagController.text),
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 12),
+                      if (_tags.isNotEmpty)
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: _tags
+                              .map(
+                                (tag) => Chip(
+                                  backgroundColor: Theme.of(
+                                    context,
+                                  ).colorScheme.secondaryContainer,
+                                  label: Text(
+                                    tag,
+                                    style: TextStyle(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSecondaryContainer,
+                                    ),
+                                  ),
+                                  deleteIcon: const Icon(Icons.close, size: 18),
+                                  onDeleted: () => _removeTag(tag),
+                                ),
+                              )
+                              .toList(),
+                        ),
                     ],
                   ),
                 ),
-
-              // Tags section
-              Text('Tags', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _tagController,
-                      decoration: const InputDecoration(
-                        hintText: 'Add a tag',
-                        suffixIcon: Icon(Icons.label_outline),
-                      ),
-                      onSubmitted: _addTag,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.add),
-                    onPressed: () => _addTag(_tagController.text),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                children: _tags
-                    .map(
-                      (tag) => Chip(
-                        label: Text(tag),
-                        deleteIcon: const Icon(Icons.close, size: 18),
-                        onDeleted: () => _removeTag(tag),
-                      ),
-                    )
-                    .toList(),
               ),
               const SizedBox(height: 16),
 
-              // Content field
+              // Content field with improved styling
               TextField(
                 controller: _contentController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Content',
                   hintText: 'Enter note content',
                   alignLabelWithHint: true,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  filled: true,
+                  fillColor: Theme.of(context).brightness == Brightness.light
+                      ? Colors.grey[50]
+                      : Colors.grey[900],
                 ),
                 maxLines: null,
-                minLines: 10,
+                minLines: 15,
                 onChanged: (value) {
                   setState(() {
                     _hasChanges = true;
@@ -571,6 +616,11 @@ class _NoteEditorPageState extends State<NoteEditorPage> {
               ),
             ],
           ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _saveNote,
+          tooltip: 'Save note',
+          child: const Icon(Icons.save),
         ),
       ),
     );
